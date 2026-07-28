@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from datetime import date
 from io import BytesIO
 
+from xml.sax.saxutils import escape as _xml_escape
+
 from num2words import num2words
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -19,6 +21,18 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 
 from .field_map import MESES_PT
+
+
+def _esc(value: str) -> str:
+    """Escapa '&', '<', '>' antes de inserir em um Paragraph do reportlab.
+
+    Paragraph interpreta o texto como um subconjunto de XML/HTML (tags como
+    <b>, <br/> etc.). Sem escapar, dados do usuário (nome, endereço, vara,
+    município) que contenham esses caracteres — comum em razões sociais com
+    "&" ou em endereços com "<>" — são silenciosamente corrompidos ou
+    removidos do PDF final, em vez de aparecerem como texto literal.
+    """
+    return _xml_escape(value or "")
 
 
 @dataclass
@@ -85,13 +99,13 @@ def gerar_declaracao_pdf(dados: DadosDeclaracao) -> bytes:
     story.append(Spacer(1, 0.6 * cm))
 
     intro = (
-        f"{dados.nome}, residente ou domiciliado(a) {dados.endereco}, "
-        f"inscrito(a) no CPF/CNPJ sob o nº {dados.cpf_cnpj}, para fins da não "
+        f"{_esc(dados.nome)}, residente ou domiciliado(a) {_esc(dados.endereco)}, "
+        f"inscrito(a) no CPF/CNPJ sob o nº {_esc(dados.cpf_cnpj)}, para fins da não "
         f"retenção do imposto de renda de que trata o art. 27 da lei nº "
         f"10.833 de 29 de dezembro de 2003, sobre rendimentos a serem "
         f"recebidos em cumprimento de decisão da Justiça Federal, conforme "
-        f"Processo nº {dados.numero_processo} da(o) {dados.vara} de "
-        f"{dados.municipio}, pagos pelo(a) Banco do Brasil, declara que:"
+        f"Processo nº {_esc(dados.numero_processo)} da(o) {_esc(dados.vara)} de "
+        f"{_esc(dados.municipio)}, pagos pelo(a) Banco do Brasil, declara que:"
     )
     story.append(Paragraph(intro, body_style))
 
@@ -132,7 +146,7 @@ def gerar_declaracao_pdf(dados: DadosDeclaracao) -> bytes:
 
     story.append(Spacer(1, 1 * cm))
     d = dados.data or date.today()
-    local_data = f"{dados.local_assinatura}, {data_por_extenso(d)}"
+    local_data = f"{_esc(dados.local_assinatura)}, {data_por_extenso(d)}"
     story.append(Paragraph(local_data, body_style))
 
     story.append(Spacer(1, 2 * cm))

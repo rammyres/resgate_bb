@@ -25,9 +25,9 @@ from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import NameObject
+from pypdf.generic import NameObject, NumberObject, TextStringObject
 
-from .field_map import ALL_CHECKBOX_FIELDS, FIELD_PAGE
+from .field_map import ALL_CHECKBOX_FIELDS, AUTOSIZE_MAXLEN_FIELDS, FIELD_PAGE
 
 BASE_PDF_PATH = Path(__file__).parent / "pdf_assets" / "formulario.pdf"
 
@@ -68,6 +68,31 @@ def fill_formulario(values: dict[str, str]) -> bytes:
                 name = widget["/Parent"].get_object().get("/T")
             if name in page_values and name in ALL_CHECKBOX_FIELDS:
                 widget[NameObject("/AS")] = NameObject(page_values[name])
+
+    # Beneficiário PJ com múltiplos assinantes: nome/CPF do representante
+    # legal recebem 2-3 nomes/CPFs concatenados com " | " (ver
+    # build_payload.py), mas essas caixas do PDF original foram
+    # dimensionadas para um único nome/CPF (fonte fixa 8pt; a de CPF/CNPJ
+    # tem /MaxLen=18, o tamanho exato de um CNPJ formatado). O valor em
+    # si é sempre gravado corretamente em /V (pypdf não trunca no
+    # /MaxLen), mas sem este ajuste o texto fica visualmente cortado ao
+    # abrir/imprimir o PDF. Ampliamos o /MaxLen (quando existir) e
+    # trocamos a fonte para tamanho automático (Tf 0), que o leitor de
+    # PDF recalcula ao gerar a aparência (graças ao /NeedAppearances
+    # ativado logo abaixo).
+    for page in writer.pages:
+        annots = page.get("/Annots")
+        if not annots:
+            continue
+        for annot_ref in annots:
+            widget = annot_ref.get_object()
+            name = widget.get("/T")
+            if name not in AUTOSIZE_MAXLEN_FIELDS:
+                continue
+            widget[NameObject("/DA")] = TextStringObject("0 0 0 rg /He 0 Tf")
+            novo_maxlen = AUTOSIZE_MAXLEN_FIELDS[name]
+            if novo_maxlen is not None and "/MaxLen" in widget:
+                widget[NameObject("/MaxLen")] = NumberObject(novo_maxlen)
 
     writer.set_need_appearances_writer(True)
 
