@@ -70,7 +70,7 @@ def fill_formulario(values: dict[str, str]) -> bytes:
                 widget[NameObject("/AS")] = NameObject(page_values[name])
 
     # Beneficiário PJ com múltiplos assinantes: nome/CPF do representante
-    # legal recebem 2-3 nomes/CPFs concatenados com " | " (ver
+    # legal recebem até 2 nomes/CPFs concatenados com " | " (ver
     # build_payload.py), mas essas caixas do PDF original foram
     # dimensionadas para um único nome/CPF (fonte fixa 8pt; a de CPF/CNPJ
     # tem /MaxLen=18, o tamanho exato de um CNPJ formatado). O valor em

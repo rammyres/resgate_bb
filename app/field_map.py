@@ -150,11 +150,11 @@ F_ROGO_TESTEMUNHA1_CPF = "Caixa de texto 2_50"
 F_ROGO_TESTEMUNHA2_CPF = "Caixa de texto 2_51"
 
 # Campos que recebem nome(s)/CPF(s) concatenados com " | " quando o
-# beneficiário é PJ com múltiplos assinantes (2 ou 3 pessoas — ver
+# beneficiário é PJ com múltiplos assinantes (até 2 pessoas — ver
 # build_payload.py). O PDF original foi desenhado para um único
 # nome/CPF: a caixa de CPF/CNPJ ("Caixa de texto 1_2") tem /MaxLen=18
 # (o tamanho exato de um CNPJ formatado) e ambas as caixas usam fonte
-# fixa de 8pt, larga demais para 2-3 nomes/CPFs concatenados. pdf_fill.py
+# fixa de 8pt, larga demais para 2 nomes/CPFs concatenados. pdf_fill.py
 # usa este mapeamento para ampliar o /MaxLen (quando existir) e trocar a
 # fonte para tamanho automático (Tf 0), evitando que o conteúdo seja
 # cortado/estourado visualmente no PDF final.
@@ -162,7 +162,7 @@ F_ROGO_TESTEMUNHA2_CPF = "Caixa de texto 2_51"
 # no /MaxLen do campo (caso ele não tenha um definido no PDF original).
 AUTOSIZE_MAXLEN_FIELDS: dict[str, int | None] = {
     F_REP_NOME: None,
-    F_REP_CPF_CNPJ: 90,
+    F_REP_CPF_CNPJ: 45,
 }
 
 CHECKED = "/Yes"

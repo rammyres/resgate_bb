@@ -18,7 +18,6 @@
   const chkRepresentanteEnvolvido = document.getElementById("chk-representante-envolvido");
   const wrapPjMultiplos = document.getElementById("wrap-pj-multiplos");
   const blocoPjQuantidade = document.getElementById("bloco-pj-quantidade");
-  const blocoPjAssinante3 = document.getElementById("bloco-pj-assinante-3");
   const opcaoCreditoRepresentante = document.getElementById("opcao-credito-representante");
   const opcaoCreditoDividido = document.getElementById("opcao-credito-dividido");
   const hintDividido = document.getElementById("hint-dividido");
@@ -67,13 +66,7 @@
 
   function atualizarPjMultiplos() {
     setVisible(blocoPjQuantidade, pjMultiplosAtivo());
-    atualizarPjQuantidade();
     atualizarQuemPreenche();
-  }
-
-  function atualizarPjQuantidade() {
-    const qtd = radioValue("beneficiario_pj_qtd_assinantes") || "2";
-    setVisible(blocoPjAssinante3, qtd === "3");
   }
 
   function atualizarQuemPreenche() {
@@ -138,7 +131,6 @@
     if (name === "quem_preenche") atualizarQuemPreenche();
     if (name === "representante_envolvido") atualizarRepresentanteVisibility();
     if (name === "beneficiario_pj_multiplos_assinantes") atualizarPjMultiplos();
-    if (name === "beneficiario_pj_qtd_assinantes") atualizarPjQuantidade();
     if (name === "tipo_deposito") atualizarTipoDeposito();
     if (name === "forma_recebimento") atualizarFormaRecebimento();
     if (name === "ir.isento") atualizarIsencao();

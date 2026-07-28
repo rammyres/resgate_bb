@@ -62,10 +62,13 @@ def build_formulario_values(
     values[fm.F_BENEF_CPF_CNPJ] = benef_cpf
 
     # Pessoa jurídica (CNPJ) cujo estatuto exige assinatura de mais de uma
-    # pessoa (ex.: presidente e tesoureiro): os nomes e CPFs de todos os
+    # pessoa (ex.: presidente e tesoureiro): os nomes e CPFs dos até 2
     # assinantes são concatenados, em ordem, no mesmo campo "Representante
     # Legal" do PDF — não há campos próprios no formulário do BB para
-    # múltiplos assinantes.
+    # múltiplos assinantes. Limitado a 2 por espaço: o campo do PDF é
+    # dimensionado para um único nome/CPF (ver AUTOSIZE_MAXLEN_FIELDS em
+    # field_map.py); para mais de 2 representantes o ideal é preencher esse
+    # campo manualmente no PDF gerado.
     pj_multiplos = payload.get("beneficiario_pj_multiplos_assinantes") == "sim"
 
     # Um representante legal/procurador pode estar envolvido mesmo quando é
@@ -82,17 +85,10 @@ def build_formulario_values(
     rep_nome = ""
     rep_cpf = ""
     if pj_multiplos:
-        qtd_raw = payload.get("beneficiario_pj_qtd_assinantes")
-        if qtd_raw not in ("2", "3"):
-            errors.append("Selecione quantas pessoas precisam assinar (2 ou 3).")
-            qtd = 2
-        else:
-            qtd = int(qtd_raw)
-
         assinantes = payload.get("beneficiario_pj_assinantes") or []
         nomes = []
         cpfs = []
-        for i in range(qtd):
+        for i in range(2):
             assinante = assinantes[i] if i < len(assinantes) else {}
             if not isinstance(assinante, dict):
                 assinante = {}

@@ -1,5 +1,7 @@
 # Resgate BB — Gerador de Formulário de Resgate (Depósito Judicial / Precatório)
 
+### *** README.md gerado por IA ***
+
 Ferramenta web que coleta os dados de uma solicitação de resgate de depósito
 judicial/precatório e exporta o `formulario.pdf` do Banco do Brasil já
 preenchido — incluindo, quando aplicável, a Declaração de Isenção de Imposto
@@ -23,10 +25,12 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
   para preenchimento manual quando o banco não está na lista.
 - **Beneficiário pessoa jurídica (CNPJ) com múltiplos assinantes**: quando o
   CPF/CNPJ informado é detectado como CNPJ, o formulário permite indicar que
-  a assinatura exige mais de uma pessoa (ex.: presidente e tesoureiro,
-  2 ou 3 assinantes) — os nomes e CPFs são concatenados, em ordem, no campo
+  a assinatura exige mais de uma pessoa (ex.: presidente e tesoureiro) — os
+  nomes e CPFs de até **2** assinantes são concatenados, em ordem, no campo
   "Representante Legal" do PDF (não há campos próprios no formulário do BB
-  para múltiplos assinantes).
+  para múltiplos assinantes). Para mais de 2 representantes legais, a
+  própria tela avisa que o ideal é preencher esse campo manualmente no PDF
+  gerado, por limitação de espaço no formulário.
 - **Declaração de Isenção de Imposto de Renda**: se o tipo de depósito for
   Precatório/RPV Federal e o beneficiário se declarar isento de IR, uma
   seção adicional coleta os dados da declaração (endereço, processo, vara,
