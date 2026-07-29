@@ -1,5 +1,7 @@
 # Resgate BB — Gerador de Formulário de Resgate (Depósito Judicial / Precatório)
 
+#### ***  README.md gerado por IA ***
+
 Ferramenta web que coleta os dados de uma solicitação de resgate de depósito
 judicial/precatório e exporta o `formulario.pdf` do Banco do Brasil já
 preenchido — incluindo, quando aplicável, a Declaração de Isenção de Imposto
