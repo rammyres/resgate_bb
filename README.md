@@ -1,7 +1,5 @@
 # Resgate BB — Gerador de Formulário de Resgate (Depósito Judicial / Precatório)
 
-### *** README.md gerado por IA ***
-
 Ferramenta web que coleta os dados de uma solicitação de resgate de depósito
 judicial/precatório e exporta o `formulario.pdf` do Banco do Brasil já
 preenchido — incluindo, quando aplicável, a Declaração de Isenção de Imposto
@@ -162,7 +160,16 @@ sudo certbot --nginx -d resgate.seudominio.com.br
 ### Atualizando para uma nova versão
 
 ```bash
+./deploy/update.sh
+```
+
+Faz `git pull` + `docker compose down` + `docker compose up -d --build` (o
+código vai embutido na imagem, então o rebuild é necessário a cada
+atualização). Equivalente manual, se preferir rodar passo a passo:
+
+```bash
 git pull
+docker compose down
 docker compose up -d --build
 ```
 
