@@ -13,6 +13,25 @@
   function hide(el) { el.classList.add("hidden"); }
   function setVisible(el, visible) { visible ? show(el) : hide(el); }
 
+  // ---------------------------------------------------------------------
+  // Modal de confirmação (liberado só quando os 4 itens são marcados)
+  // ---------------------------------------------------------------------
+  const modal = document.getElementById("modal-confirmacao");
+  const modalChecks = Array.from(modal.querySelectorAll("[data-modal-chk]"));
+  const btnModalConfirmar = document.getElementById("btn-modal-confirmar");
+
+  function atualizarBotaoModal() {
+    btnModalConfirmar.disabled = !modalChecks.every((chk) => chk.checked);
+  }
+  modalChecks.forEach((chk) => chk.addEventListener("change", atualizarBotaoModal));
+
+  btnModalConfirmar.addEventListener("click", () => {
+    hide(modal);
+    document.body.style.overflow = "";
+  });
+
+  document.body.style.overflow = "hidden";
+
   const blocoRepresentante = document.getElementById("bloco-representante");
   const wrapRepresentanteToggle = document.getElementById("wrap-representante-toggle");
   const chkRepresentanteEnvolvido = document.getElementById("chk-representante-envolvido");

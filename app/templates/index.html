@@ -8,6 +8,36 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+
+<div id="modal-confirmacao" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-box">
+    <h2 id="modal-titulo">Antes de começar</h2>
+    <p class="modal-intro">Confirme as informações abaixo para liberar o preenchimento do formulário:</p>
+
+    <label class="modal-check">
+      <input type="checkbox" data-modal-chk>
+      <span>O alvará possui assinatura física do juiz ou QR-Code para validação.</span>
+    </label>
+
+    <label class="modal-check">
+      <input type="checkbox" data-modal-chk>
+      <span>O alvará possui uma conta judicial do BB (ex.: 4300111222333), uma ID Depósito (iniciada por 0811) ou uma ID SISBAJUD (iniciada por 0712).</span>
+    </label>
+
+    <label class="modal-check">
+      <input type="checkbox" data-modal-chk>
+      <span>Este resgate será feito pelo próprio beneficiário, procurador ou pelo advogado com procuração <i>ad judicia</i> — a mesma constante no sistema de tramitação, com meio de validação (QR Code ou código), contendo poderes específicos para dar e receber quitação, e acompanhada de certidão de militância (atuação) ou de objeto e pé.</span>
+    </label>
+
+    <label class="modal-check">
+      <input type="checkbox" data-modal-chk>
+      <span>Em caso de resgate de RPV com procuração, <i>ad judicia</i> ou não, caso o beneciário se declare isento, ela contém poderes específicos para prestar declaração de isenção de Imposto de Renda.</span>
+    </label>
+
+    <button type="button" id="btn-modal-confirmar" disabled>Confirmar e liberar preenchimento</button>
+  </div>
+</div>
+
 <div class="page">
   <header class="page-header">
     <h1>Solicitação de Resgate de Depósito Judicial / Precatório</h1>

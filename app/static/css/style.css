@@ -189,3 +189,71 @@ input:focus { outline: 2px solid var(--bb-blue); outline-offset: 1px; }
   color: #9aa3b5;
   text-align: center;
 }
+
+/* Modal de confirmação (exibido antes de liberar o preenchimento) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 20, 30, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 1000;
+}
+.modal-overlay.hidden { display: none !important; }
+
+.modal-box {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 1.75rem 1.85rem;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+.modal-box h2 {
+  margin: 0 0 .5rem;
+  color: var(--bb-blue);
+  font-size: 1.2rem;
+}
+.modal-intro {
+  margin: 0 0 1.1rem;
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+
+.modal-check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .65rem;
+  font-size: .88rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 1rem;
+  cursor: pointer;
+}
+.modal-check input {
+  margin-top: .2rem;
+  flex-shrink: 0;
+}
+
+#btn-modal-confirmar {
+  background: var(--bb-blue);
+  color: #fff;
+  border: none;
+  padding: .75rem 1.4rem;
+  font-size: .95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: .3rem;
+}
+#btn-modal-confirmar:disabled {
+  background: #9aa3b5;
+  cursor: not-allowed;
+}
+#btn-modal-confirmar:not(:disabled):hover { background: #00215e; }

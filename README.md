@@ -9,6 +9,11 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
 
 ## Funcionalidades
 
+- **Modal de confirmação antes de liberar o preenchimento**: ao abrir a
+  página, o usuário precisa confirmar 4 itens (assinatura física/QR-Code do
+  alvará, tipo de conta/ID informada, condições da procuração ad judicia
+  quando aplicável, e poderes para declaração de isenção de IR em RPV) antes
+  de conseguir interagir com o formulário.
 - **Wizard web em etapas**, com campos condicionais conforme as escolhas do
   usuário (não mostra o que não se aplica).
 - **Quem preenche**: o próprio beneficiário ou um procurador/representante
