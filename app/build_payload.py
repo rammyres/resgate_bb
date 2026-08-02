@@ -24,7 +24,7 @@ from datetime import date
 from typing import Any
 
 from . import field_map as fm
-from .declaracao import DadosDeclaracao
+from .declaracao import DadosDeclaracao, DadosRogo
 
 
 def _req(d: dict, key: str, label: str, errors: list[str]) -> str:
@@ -264,14 +264,20 @@ def build_formulario_values(
 
             valor_decl = None
             if tipo_decl == "isento":
-                valor_raw = _req(decl, "valor", "Valor a receber (declaração de isenção)", errors)
-                valor_decl = _money_to_decimal_str(valor_raw)
-                if valor_decl:
-                    try:
-                        float(valor_decl)
-                    except ValueError:
-                        errors.append("Valor a receber (declaração de isenção) inválido.")
-                        valor_decl = None
+                # O valor só é obrigatório se o usuário confirmar que tem o
+                # valor atualizado no BB (checkbox). Caso contrário, a
+                # declaração é gerada com o campo em branco para
+                # preenchimento manual na hora da apresentação.
+                valor_conhecido = decl.get("valor_conhecido") == "sim"
+                if valor_conhecido:
+                    valor_raw = _req(decl, "valor", "Valor a receber (declaração de isenção)", errors)
+                    valor_decl = _money_to_decimal_str(valor_raw)
+                    if valor_decl:
+                        try:
+                            float(valor_decl)
+                        except ValueError:
+                            errors.append("Valor a receber (declaração de isenção) inválido.")
+                            valor_decl = None
 
             # O local e a data da assinatura da declaração são os mesmos já
             # informados em "Local e Data" no final do formulário principal
@@ -289,6 +295,36 @@ def build_formulario_values(
             if not data_decl:
                 data_decl = date.today()
 
+            # Se o beneficiário é analfabeto e assina via termo "a rogo", a
+            # declaração de isenção também precisa desse mesmo texto de
+            # assinatura (quem não pode assinar o formulário principal
+            # também não pode assinar a declaração). Reaproveita os campos
+            # já preenchidos na seção de analfabeto — não pede nada de
+            # novo. A validação desses campos acontece mais abaixo, na
+            # própria seção de analfabeto; se algo estiver faltando, a
+            # geração do PDF já é bloqueada antes de chegar aqui.
+            dados_rogo = None
+            analf_payload = payload.get("analfabeto") or {}
+            if analf_payload.get("resposta") == "sim" and analf_payload.get("modo") == "rogo":
+                rogo_payload = analf_payload.get("rogo") or {}
+                rogo_test_payload = rogo_payload.get("testemunhas") or {}
+                dados_rogo = DadosRogo(
+                    signer_nome=rogo_payload.get("signer_nome", "").strip(),
+                    signer_cpf=rogo_payload.get("signer_cpf", "").strip(),
+                    signer_rg_num=rogo_payload.get("signer_rg_num", "").strip(),
+                    signer_rg_orgao=rogo_payload.get("signer_rg_orgao", "").strip(),
+                    signer_rg_data=rogo_payload.get("signer_rg_data", "").strip(),
+                    benef_nome=benef_nome,
+                    benef_rg_num=rogo_payload.get("benef_rg_num", "").strip(),
+                    benef_rg_orgao=rogo_payload.get("benef_rg_orgao", "").strip(),
+                    benef_rg_data=rogo_payload.get("benef_rg_data", "").strip(),
+                    alvara_num=rogo_payload.get("alvara_num", "").strip(),
+                    testemunha1_nome=rogo_test_payload.get("testemunha1_nome", "").strip(),
+                    testemunha1_cpf=rogo_test_payload.get("testemunha1_cpf", "").strip(),
+                    testemunha2_nome=rogo_test_payload.get("testemunha2_nome", "").strip(),
+                    testemunha2_cpf=rogo_test_payload.get("testemunha2_cpf", "").strip(),
+                )
+
             declaracao_dados = DadosDeclaracao(
                 nome=benef_nome,
                 cpf_cnpj=benef_cpf,
@@ -300,6 +336,7 @@ def build_formulario_values(
                 local_assinatura=local_assinatura,
                 valor=valor_decl,
                 data=data_decl,
+                rogo=dados_rogo,
             )
 
     # --- Beneficiário analfabeto --------------------------------------------
@@ -328,7 +365,9 @@ def build_formulario_values(
             values[fm.F_ROGO_SIGNER_RG_ORGAO] = rogo.get("signer_rg_orgao", "").strip()
             values[fm.F_ROGO_SIGNER_RG_DATA] = rogo.get("signer_rg_data", "").strip()
             values[fm.F_ROGO_SIGNER_CPF] = signer_cpf
-            values[fm.F_ROGO_BENEF_NOME] = _req(rogo, "benef_nome", "Nome do beneficiário analfabeto", errors)
+            # Nome do beneficiário = o mesmo já informado no topo do
+            # formulário (não pedido de novo aqui).
+            values[fm.F_ROGO_BENEF_NOME] = benef_nome
             values[fm.F_ROGO_BENEF_RG_NUM] = _req(rogo, "benef_rg_num", "RG do beneficiário analfabeto", errors)
             values[fm.F_ROGO_BENEF_RG_ORGAO] = rogo.get("benef_rg_orgao", "").strip()
             values[fm.F_ROGO_BENEF_RG_DATA] = rogo.get("benef_rg_data", "").strip()

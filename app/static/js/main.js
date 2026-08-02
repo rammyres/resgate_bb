@@ -46,6 +46,8 @@
   const blocoIR = document.getElementById("bloco-ir");
   const blocoDeclaracaoIsencao = document.getElementById("bloco-declaracao-isencao");
   const blocoValorIsencao = document.getElementById("bloco-valor-isencao");
+  const blocoValorInput = document.getElementById("bloco-valor-input");
+  const hintValorNaoInformado = document.getElementById("hint-valor-nao-informado");
   const blocoAnalfabeto = document.getElementById("bloco-analfabeto");
   const blocoRogo = document.getElementById("bloco-rogo");
   const blocoTestemunhasDiretas = document.getElementById("bloco-testemunhas-diretas");
@@ -134,6 +136,12 @@
     setVisible(blocoValorIsencao, v === "isento");
   }
 
+  function atualizarValorConhecido() {
+    const conhecido = document.getElementById("chk-valor-atualizado").checked;
+    setVisible(blocoValorInput, conhecido);
+    setVisible(hintValorNaoInformado, !conhecido);
+  }
+
   function atualizarAnalfabeto() {
     const v = radioValue("analfabeto.resposta");
     setVisible(blocoAnalfabeto, v === "sim");
@@ -154,6 +162,7 @@
     if (name === "forma_recebimento") atualizarFormaRecebimento();
     if (name === "ir.isento") atualizarIsencao();
     if (name === "ir.declaracao.tipo") atualizarTipoDeclaracao();
+    if (name === "ir.declaracao.valor_conhecido") atualizarValorConhecido();
     if (name === "analfabeto.resposta") atualizarAnalfabeto();
     if (name === "analfabeto.modo") atualizarModoAnalfabeto();
   });
@@ -167,6 +176,7 @@
   atualizarFormaRecebimento();
   atualizarIsencao();
   atualizarTipoDeclaracao();
+  atualizarValorConhecido();
   atualizarAnalfabeto();
   atualizarModoAnalfabeto();
 
@@ -395,14 +405,9 @@
       const match = disposition.match(/filename="?([^"]+)"?/);
       const filename = match ? match[1] : "formulario_resgate.pdf";
 
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
+      ultimoPdfBlob = blob;
+      ultimoPdfFilename = filename;
+      await abrirPreviewPdf(blob);
 
       statusMsg.textContent = "PDF gerado com sucesso.";
       statusMsg.className = "status-msg ok";
@@ -413,5 +418,74 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  // ---------------------------------------------------------------------
+  // Modal de preview do PDF gerado (PDF.js) — Download / Editar / Novo
+  // ---------------------------------------------------------------------
+  let ultimoPdfBlob = null;
+  let ultimoPdfFilename = null;
+
+  const modalPreview = document.getElementById("modal-preview");
+  const pdfPreviewContainer = document.getElementById("pdf-preview-container");
+  const btnPdfDownload = document.getElementById("btn-pdf-download");
+  const btnPdfEditar = document.getElementById("btn-pdf-editar");
+  const btnPdfNovo = document.getElementById("btn-pdf-novo");
+
+  async function abrirPreviewPdf(blob) {
+    show(modalPreview);
+    document.body.style.overflow = "hidden";
+    pdfPreviewContainer.innerHTML = "<p class=\"hint\">Carregando pré-visualização...</p>";
+    try {
+      await window.renderPdfPreview(blob, pdfPreviewContainer);
+    } catch (err) {
+      console.error(err);
+      pdfPreviewContainer.innerHTML = "<p class=\"hint\">Não foi possível pré-visualizar o PDF, mas o download continua disponível.</p>";
+    }
+  }
+
+  function fecharPreviewPdf() {
+    hide(modalPreview);
+    document.body.style.overflow = "";
+  }
+
+  btnPdfDownload.addEventListener("click", () => {
+    if (!ultimoPdfBlob) return;
+    const url = window.URL.createObjectURL(ultimoPdfBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ultimoPdfFilename || "formulario_resgate.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  });
+
+  btnPdfEditar.addEventListener("click", () => {
+    // Só fecha o modal; os dados preenchidos no formulário continuam
+    // intactos para o usuário ajustar.
+    fecharPreviewPdf();
+  });
+
+  btnPdfNovo.addEventListener("click", () => {
+    fecharPreviewPdf();
+    form.reset();
+    ultimoPdfBlob = null;
+    ultimoPdfFilename = null;
+    mostrarErros(null);
+    statusMsg.textContent = "";
+    statusMsg.className = "status-msg";
+    // Reaplica o estado inicial de todos os blocos condicionais, já que
+    // form.reset() não dispara os listeners de "change" necessários.
+    atualizarBeneficiarioPJ();
+    atualizarQuemPreenche();
+    atualizarTipoDeposito();
+    atualizarFormaRecebimento();
+    atualizarIsencao();
+    atualizarTipoDeclaracao();
+    atualizarValorConhecido();
+    atualizarAnalfabeto();
+    atualizarModoAnalfabeto();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 })();

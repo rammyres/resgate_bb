@@ -36,6 +36,29 @@ def _esc(value: str) -> str:
 
 
 @dataclass
+class DadosRogo:
+    """Dados do termo de quitação 'a rogo', reaproveitados dos mesmos campos
+    já preenchidos para o formulario.pdf principal — nada é pedido de novo
+    aqui. Usado para anexar o mesmo texto de assinatura a rogo (com
+    testemunhas) também na Declaração de Isenção, já que quem não pode
+    assinar o formulário principal também não pode assinar a declaração."""
+    signer_nome: str
+    signer_cpf: str
+    signer_rg_num: str
+    signer_rg_orgao: str
+    signer_rg_data: str
+    benef_nome: str
+    benef_rg_num: str
+    benef_rg_orgao: str
+    benef_rg_data: str
+    alvara_num: str
+    testemunha1_nome: str = ""
+    testemunha1_cpf: str = ""
+    testemunha2_nome: str = ""
+    testemunha2_cpf: str = ""
+
+
+@dataclass
 class DadosDeclaracao:
     nome: str
     cpf_cnpj: str
@@ -47,6 +70,7 @@ class DadosDeclaracao:
     local_assinatura: str  # local da assinatura (reaproveitado do "Local e Data" do formulário principal, não é o município do processo)
     valor: str | None = None  # string "14500.26" (ponto decimal)
     data: date | None = None
+    rogo: DadosRogo | None = None  # presente quando o beneficiário é analfabeto e assina via termo a rogo
 
 
 def valor_por_extenso(valor: float) -> str:
@@ -163,6 +187,39 @@ def gerar_declaracao_pdf(dados: DadosDeclaracao) -> bytes:
     story.append(Paragraph(
         "Abono da assinatura pela instituição financeira", assinatura_style,
     ))
+
+    if dados.rogo is not None:
+        r = dados.rogo
+        story.append(Spacer(1, 1 * cm))
+        texto_rogo = (
+            f"Eu, {_esc(r.signer_nome)}, portador(a) da cédula de identidade nº "
+            f"{_esc(r.signer_rg_num)} expedida pelo {_esc(r.signer_rg_orgao)} em "
+            f"{_esc(r.signer_rg_data)}, e portador(a) do CPF nº {_esc(r.signer_cpf)}, "
+            f"assino a presente declaração a rogo do(a) sr(a). {_esc(r.benef_nome)}, "
+            f"cédula de identidade nº {_esc(r.benef_rg_num)}, expedida por "
+            f"{_esc(r.benef_rg_orgao)}, em {_esc(r.benef_rg_data)}, analfabeto(a), "
+            f"beneficiário(a) do valor constante no Alvará Judicial nº "
+            f"{_esc(r.alvara_num)}."
+        )
+        story.append(Paragraph(texto_rogo, body_style))
+
+        story.append(Spacer(1, 1.2 * cm))
+        story.append(Paragraph("." * 53, assinatura_style))
+        story.append(Paragraph(f"Nome: {_esc(r.signer_nome)}", assinatura_style))
+        story.append(Paragraph(f"CPF: {_esc(r.signer_cpf)}", assinatura_style))
+
+        story.append(Spacer(1, 1 * cm))
+        story.append(Paragraph("Testemunhas", assinatura_style))
+
+        story.append(Spacer(1, 1.1 * cm))
+        story.append(Paragraph("." * 53, assinatura_style))
+        story.append(Paragraph(f"Nome: {_esc(r.testemunha1_nome)}", assinatura_style))
+        story.append(Paragraph(f"CPF: {_esc(r.testemunha1_cpf)}", assinatura_style))
+
+        story.append(Spacer(1, 1 * cm))
+        story.append(Paragraph("." * 53, assinatura_style))
+        story.append(Paragraph(f"Nome: {_esc(r.testemunha2_nome)}", assinatura_style))
+        story.append(Paragraph(f"CPF: {_esc(r.testemunha2_cpf)}", assinatura_style))
 
     doc.build(story)
     return buf.getvalue()

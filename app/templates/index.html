@@ -218,9 +218,16 @@
           </label>
         </div>
         <div id="bloco-valor-isencao">
-          <label>Valor a receber (R$)
-            <input type="text" name="ir.declaracao.valor" placeholder="14.500,26">
+          <label class="radio-option">
+            <input type="checkbox" id="chk-valor-atualizado" name="ir.declaracao.valor_conhecido" value="sim">
+            Tenho o valor atualizado no Banco do Brasil
           </label>
+          <div id="bloco-valor-input" class="hidden">
+            <label>Valor a receber (R$)
+              <input type="text" name="ir.declaracao.valor" placeholder="14.500,26">
+            </label>
+          </div>
+          <p class="hint" id="hint-valor-nao-informado">Solicite o valor durante o atendimento e preencha o campo na hora da apresentação do documento.</p>
         </div>
         <p class="hint">O local e a data da assinatura da declaração serão os mesmos informados em "Local e Data" no final deste formulário.</p>
       </div>
@@ -282,10 +289,7 @@
             </label>
           </div>
 
-          <p class="hint">Dados do beneficiário analfabeto (a rogo de quem o termo é assinado):</p>
-          <label>Nome do beneficiário
-            <input type="text" name="analfabeto.rogo.benef_nome">
-          </label>
+          <p class="hint">Dados do beneficiário analfabeto (a rogo de quem o termo é assinado) — o nome já informado no início do formulário é reaproveitado aqui automaticamente:</p>
           <div class="grid-3">
             <label>Nº da cédula de identidade (RG)
               <input type="text" name="analfabeto.rogo.benef_rg_num">
@@ -372,7 +376,19 @@
   </footer>
 </div>
 
+<div id="modal-preview" class="modal-overlay hidden">
+  <div class="modal-box modal-box-pdf">
+    <div class="pdf-modal-toolbar">
+      <button type="button" id="btn-pdf-download" class="pdf-btn pdf-btn-primary">Download</button>
+      <button type="button" id="btn-pdf-editar" class="pdf-btn">Editar</button>
+      <button type="button" id="btn-pdf-novo" class="pdf-btn">Preencher novo formulário</button>
+    </div>
+    <div id="pdf-preview-container" class="pdf-preview-container"></div>
+  </div>
+</div>
+
 <script src="{{ url_for('static', filename='js/bancos.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/pdf-viewer.js') }}"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
