@@ -36,6 +36,12 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
   para múltiplos assinantes). Para mais de 2 representantes legais, a
   própria tela avisa que o ideal é preencher esse campo manualmente no PDF
   gerado, por limitação de espaço no formulário.
+- **Beneficiário menor de idade (pai e mãe)**: para beneficiário pessoa
+  física, é possível indicar que o menor será representado pelo pai e pela
+  mãe (ambos assinam). Os nomes e CPFs dos dois são concatenados, em ordem
+  (pai, mãe), no campo "Representante Legal" do PDF, exatamente como nos
+  múltiplos assinantes de PJ. Se apenas um responsável (ou tutor/curador)
+  representar o menor, basta usar o representante legal comum.
 - **Declaração de Isenção de Imposto de Renda**: se o tipo de depósito for
   Precatório/RPV Federal e o beneficiário se declarar isento de IR, uma
   seção adicional coleta os dados da declaração (endereço, processo, vara,
@@ -49,9 +55,17 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
   campo impresso sob a assinatura, e o termo pede duas testemunhas próprias
   distintas. Em ambos os casos as testemunhas são opcionais — quem preferir
   pode deixar em branco e assinar à mão no documento impresso.
-- **Máscaras de entrada**: CPF/CNPJ (detecta automaticamente qual dos dois
-  pelo número de dígitos) e número de processo no padrão CNJ são formatados
-  conforme o usuário digita.
+- **Máscaras de entrada** (formatadas conforme o usuário digita ou cola):
+  CPF/CNPJ (detecta automaticamente qual dos dois pelo número de dígitos),
+  CPF (campos que só aceitam CPF, limitados a 11 dígitos), número de
+  processo no padrão CNJ, valores em R$ (`14.500,26`, preenchidos da direita
+  para a esquerda; ao colar, `14.500,26`, `14500.26` e `R$ 14500` são
+  interpretados corretamente), percentual (0 a 100, até 2 casas decimais),
+  telefone (`0000-0000` / `00000-0000`) e DDD, datas `dd/mm/aaaa`, número do
+  alvará `AAAA/SSSSSSSSS`, agência/conta (dígitos, hífen e dígito verificador
+  numérico ou `X`) e campos puramente numéricos (conta judicial, código do
+  banco, variação da poupança, prefixo da agência). O cursor é preservado
+  ao editar no meio do campo.
 - **Sem persistência de dados**: nenhuma informação da solicitação (nome,
   CPF, dados bancários, dados de IR) é gravada no servidor. O PDF é montado
   inteiramente em memória a partir do payload recebido e devolvido direto

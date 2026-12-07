@@ -92,7 +92,7 @@
               <input type="text" name="beneficiario_pj_assinantes.0.nome">
             </label>
             <label>CPF do 1º assinante
-              <input type="text" name="beneficiario_pj_assinantes.0.cpf" inputmode="numeric" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="beneficiario_pj_assinantes.0.cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
           <div class="grid-2">
@@ -100,7 +100,33 @@
               <input type="text" name="beneficiario_pj_assinantes.1.nome">
             </label>
             <label>CPF do 2º assinante
-              <input type="text" name="beneficiario_pj_assinantes.1.cpf" inputmode="numeric" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="beneficiario_pj_assinantes.1.cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="wrap-menor">
+        <label class="radio-option">
+          <input type="checkbox" id="chk-menor-pais" name="beneficiario_menor_pais" value="sim">
+          O beneficiário é menor de idade e será representado pelo pai e pela mãe (ambos assinam)
+        </label>
+        <div id="bloco-menor-pais" class="hidden sub-card">
+          <p class="hint">Os nomes e CPFs do pai e da mãe são inseridos, em ordem, no campo "Representante Legal" do formulário — da mesma forma que os assinantes de uma pessoa jurídica. Se apenas um responsável (ou um tutor/curador) for representar o menor, deixe esta opção desmarcada e informe-o como representante legal abaixo.</p>
+          <div class="grid-2">
+            <label>Nome do pai
+              <input type="text" name="menor_pais.pai.nome">
+            </label>
+            <label>CPF do pai
+              <input type="text" name="menor_pais.pai.cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Nome da mãe
+              <input type="text" name="menor_pais.mae.nome">
+            </label>
+            <label>CPF da mãe
+              <input type="text" name="menor_pais.mae.cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
         </div>
@@ -140,13 +166,13 @@
       <legend>4. Conta(s) judicial(ais)</legend>
       <div class="grid-3">
         <label>Conta 1
-          <input type="text" name="contas_judiciais.0" required>
+          <input type="text" name="contas_judiciais.0" required inputmode="numeric" data-mask="digitos" maxlength="20">
         </label>
         <label>Conta 2 <span class="opt">(opcional)</span>
-          <input type="text" name="contas_judiciais.1">
+          <input type="text" name="contas_judiciais.1" inputmode="numeric" data-mask="digitos" maxlength="20">
         </label>
         <label>Conta 3 <span class="opt">(opcional)</span>
-          <input type="text" name="contas_judiciais.2">
+          <input type="text" name="contas_judiciais.2" inputmode="numeric" data-mask="digitos" maxlength="20">
         </label>
       </div>
     </fieldset>
@@ -181,7 +207,7 @@
       <!-- Bloco espécie -->
       <div id="bloco-especie" class="sub-card hidden">
         <label>Se o saque for em outra UF, informe o prefixo da agência <span class="opt">(opcional)</span>
-          <input type="text" name="especie.prefixo_agencia">
+          <input type="text" name="especie.prefixo_agencia" inputmode="numeric" data-mask="digitos" maxlength="4">
         </label>
       </div>
     </fieldset>
@@ -226,7 +252,7 @@
           <div id="bloco-valor-input" class="hidden">
             <p class="hint warn" id="hint-valor-sem-alvara">Se o levantamento for feito <strong>sem alvará</strong>, o valor deve ser o <strong>"saldo capital"</strong> obtido no extrato da conta judicial do Banco do Brasil.</p>
             <label>Valor a receber (R$)
-              <input type="text" name="ir.declaracao.valor" placeholder="14.500,26">
+              <input type="text" name="ir.declaracao.valor" placeholder="14.500,26" inputmode="numeric" data-mask="money" maxlength="20" autocomplete="off">
             </label>
           </div>
           <p class="hint" id="hint-valor-nao-informado">Solicite o valor durante o atendimento e preencha o campo na hora da apresentação do documento.</p>
@@ -256,7 +282,7 @@
               <input type="text" name="analfabeto.testemunhas.testemunha1_nome">
             </label>
             <label>CPF da 1ª testemunha
-              <input type="text" name="analfabeto.testemunhas.testemunha1_cpf" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="analfabeto.testemunhas.testemunha1_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
           <div class="grid-2">
@@ -264,7 +290,7 @@
               <input type="text" name="analfabeto.testemunhas.testemunha2_nome">
             </label>
             <label>CPF da 2ª testemunha
-              <input type="text" name="analfabeto.testemunhas.testemunha2_cpf" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="analfabeto.testemunhas.testemunha2_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
         </div>
@@ -276,7 +302,7 @@
               <input type="text" name="analfabeto.rogo.signer_nome">
             </label>
             <label>CPF de quem assina
-              <input type="text" name="analfabeto.rogo.signer_cpf" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="analfabeto.rogo.signer_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
           <div class="grid-3">
@@ -287,7 +313,7 @@
               <input type="text" name="analfabeto.rogo.signer_rg_orgao">
             </label>
             <label>Data de expedição
-              <input type="text" name="analfabeto.rogo.signer_rg_data" placeholder="dd/mm/aaaa">
+              <input type="text" name="analfabeto.rogo.signer_rg_data" placeholder="dd/mm/aaaa" inputmode="numeric" data-mask="data" maxlength="10">
             </label>
           </div>
 
@@ -300,11 +326,11 @@
               <input type="text" name="analfabeto.rogo.benef_rg_orgao">
             </label>
             <label>Data de expedição
-              <input type="text" name="analfabeto.rogo.benef_rg_data" placeholder="dd/mm/aaaa">
+              <input type="text" name="analfabeto.rogo.benef_rg_data" placeholder="dd/mm/aaaa" inputmode="numeric" data-mask="data" maxlength="10">
             </label>
           </div>
           <label>Número do Alvará Judicial
-            <input type="text" name="analfabeto.rogo.alvara_num" placeholder="AAAA/SSSSSSSSS">
+            <input type="text" name="analfabeto.rogo.alvara_num" placeholder="AAAA/SSSSSSSSS" inputmode="numeric" data-mask="alvara" maxlength="14">
           </label>
 
           <p class="hint">Nome e CPF de duas testemunhas do termo (distintas das testemunhas acima) <span class="opt">(opcional — pode deixar em branco e preencher à mão)</span>:</p>
@@ -313,7 +339,7 @@
               <input type="text" name="analfabeto.rogo.testemunhas.testemunha1_nome">
             </label>
             <label>CPF da 1ª testemunha
-              <input type="text" name="analfabeto.rogo.testemunhas.testemunha1_cpf" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="analfabeto.rogo.testemunhas.testemunha1_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
           <div class="grid-2">
@@ -321,7 +347,7 @@
               <input type="text" name="analfabeto.rogo.testemunhas.testemunha2_nome">
             </label>
             <label>CPF da 2ª testemunha
-              <input type="text" name="analfabeto.rogo.testemunhas.testemunha2_cpf" data-mask="cpf_cnpj" maxlength="18">
+              <input type="text" name="analfabeto.rogo.testemunhas.testemunha2_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
             </label>
           </div>
         </div>
@@ -333,10 +359,10 @@
       <legend>8. Dados para contato</legend>
       <div class="grid-3">
         <label>Telefone — DDD
-          <input type="text" name="contato.tel_ddd" inputmode="numeric" maxlength="3">
+          <input type="text" name="contato.tel_ddd" inputmode="numeric" data-mask="ddd" maxlength="3" placeholder="00">
         </label>
         <label>Telefone — Número
-          <input type="text" name="contato.tel_num" inputmode="numeric">
+          <input type="text" name="contato.tel_num" inputmode="numeric" data-mask="fone" maxlength="10" placeholder="0000-0000">
         </label>
         <label>E-mail
           <input type="email" name="contato.email">
@@ -344,10 +370,10 @@
       </div>
       <div class="grid-3">
         <label>Celular — DDD
-          <input type="text" name="contato.cel_ddd" inputmode="numeric" maxlength="3">
+          <input type="text" name="contato.cel_ddd" inputmode="numeric" data-mask="ddd" maxlength="3" placeholder="00">
         </label>
         <label>Celular — Número
-          <input type="text" name="contato.cel_num" inputmode="numeric">
+          <input type="text" name="contato.cel_num" inputmode="numeric" data-mask="fone" maxlength="10" placeholder="00000-0000">
         </label>
       </div>
     </fieldset>

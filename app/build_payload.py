@@ -76,8 +76,15 @@ def build_formulario_values(
     # receber parte do valor por rateio) — por isso essa condição é
     # independente de "quem está preenchendo". A pessoa jurídica com
     # múltiplos assinantes também conta como representante envolvido.
+    # Beneficiário menor de idade representado pelo pai e pela mãe (ambos
+    # assinam): mesma lógica da PJ com múltiplos assinantes — os dois nomes
+    # e CPFs vão, em ordem, para o campo "Representante Legal" do PDF. Só se
+    # aplica a pessoa física (a PJ com múltiplos assinantes tem precedência).
+    menor_pais = payload.get("beneficiario_menor_pais") == "sim" and not pj_multiplos
+
     representante_envolvido = (
         pj_multiplos
+        or menor_pais
         or quem_preenche == "procurador"
         or payload.get("representante_envolvido") == "sim"
     )
@@ -94,6 +101,21 @@ def build_formulario_values(
                 assinante = {}
             nomes.append(_req(assinante, "nome", f"Nome do {i + 1}º assinante", errors))
             cpfs.append(_req(assinante, "cpf", f"CPF do {i + 1}º assinante", errors))
+        rep_nome = " | ".join(nomes)
+        rep_cpf = " | ".join(cpfs)
+        values[fm.F_REP_NOME] = rep_nome
+        values[fm.F_REP_CPF_CNPJ] = rep_cpf
+    elif menor_pais:
+        pais = payload.get("menor_pais") or {}
+        nomes = []
+        cpfs = []
+        for chave, rotulo in (("pai", "o pai"), ("mae", "a mãe")):
+            resp = pais.get(chave) or {}
+            if not isinstance(resp, dict):
+                resp = {}
+            artigo, papel = rotulo.split(" ")
+            nomes.append(_req(resp, "nome", f"Nome d{artigo} {papel}", errors))
+            cpfs.append(_req(resp, "cpf", f"CPF d{artigo} {papel}", errors))
         rep_nome = " | ".join(nomes)
         rep_cpf = " | ".join(cpfs)
         values[fm.F_REP_NOME] = rep_nome
@@ -199,6 +221,12 @@ def build_formulario_values(
                 values[F["valor_parcial_ck"]] = fm.CHECKED
                 values[F["valor_parcial_rs"]] = valor_parcial_rs
             if percentual:
+                try:
+                    pct_num = float(percentual.replace(",", "."))
+                except ValueError:
+                    pct_num = None
+                if pct_num is None or not 0 < pct_num <= 100:
+                    errors.append(f"Percentual inválido (use um valor entre 0 e 100) — {prefixo_label}")
                 values[F["valor_percentual_ck"]] = fm.CHECKED
                 values[F["valor_percentual"]] = percentual
         else:

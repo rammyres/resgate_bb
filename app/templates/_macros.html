@@ -8,7 +8,7 @@
     </div>
     <div class="grid-2 hidden" data-bank-manual-wrap>
       <label>Banco — Nº
-        <input type="text" name="{{ prefix }}.banco_num" placeholder="Ex.: 001" data-bank-num>
+        <input type="text" name="{{ prefix }}.banco_num" placeholder="Ex.: 001" inputmode="numeric" data-mask="digitos" maxlength="3" data-bank-num>
       </label>
       <label>Banco — Nome
         <input type="text" name="{{ prefix }}.banco_nome" placeholder="Ex.: Banco do Brasil S.A." data-bank-nome>
@@ -18,10 +18,10 @@
   </div>
   <div class="grid-2">
     <label>Agência
-      <input type="text" name="{{ prefix }}.agencia">
+      <input type="text" name="{{ prefix }}.agencia" inputmode="text" data-mask="agencia_conta" maxlength="14" placeholder="0000-0" autocomplete="off">
     </label>
     <label>Conta
-      <input type="text" name="{{ prefix }}.conta">
+      <input type="text" name="{{ prefix }}.conta" inputmode="text" data-mask="agencia_conta" maxlength="14" placeholder="00000000-0" autocomplete="off">
     </label>
   </div>
   <p class="hint">Titular da conta: {{ titular_label }}, informado(a) acima — o próprio formulário do BB veda crédito a terceiros, então não é pedido de novo aqui.</p>
@@ -30,7 +30,7 @@
     <label class="radio-option"><input type="radio" name="{{ prefix }}.tipo_conta" value="corrente"> Conta Corrente</label>
     <label class="radio-option"><input type="radio" name="{{ prefix }}.tipo_conta" value="poupanca"> Poupança</label>
     <label class="inline-field">Variação
-      <input type="text" name="{{ prefix }}.poupanca_variacao" size="6">
+      <input type="text" name="{{ prefix }}.poupanca_variacao" size="6" inputmode="numeric" data-mask="digitos" maxlength="3">
     </label>
   </div>
 
@@ -43,13 +43,13 @@
   </div>
   <div class="grid-3">
     <label>Valor fixo (R$)
-      <input type="text" name="{{ prefix }}.valor_fixo" placeholder="0,00">
+      <input type="text" name="{{ prefix }}.valor_fixo" placeholder="0,00" inputmode="numeric" data-mask="money" maxlength="20" autocomplete="off">
     </label>
     <label>Valor parcial (R$)
-      <input type="text" name="{{ prefix }}.valor_parcial" placeholder="0,00">
+      <input type="text" name="{{ prefix }}.valor_parcial" placeholder="0,00" inputmode="numeric" data-mask="money" maxlength="20" autocomplete="off">
     </label>
     <label>Percentual (%)
-      <input type="text" name="{{ prefix }}.percentual" placeholder="0">
+      <input type="text" name="{{ prefix }}.percentual" placeholder="0" inputmode="decimal" data-mask="percent" maxlength="6" autocomplete="off">
     </label>
   </div>
 {% endmacro %}
