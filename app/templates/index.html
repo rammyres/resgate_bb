@@ -222,7 +222,9 @@
             <input type="checkbox" id="chk-valor-atualizado" name="ir.declaracao.valor_conhecido" value="sim">
             Tenho o valor atualizado no Banco do Brasil
           </label>
+          <p class="hint warn" id="hint-valor-alvara">Se o levantamento estiver sendo feito <strong>por alvará</strong>, o valor a ser informado é o constante no próprio alvará.</p>
           <div id="bloco-valor-input" class="hidden">
+            <p class="hint warn" id="hint-valor-sem-alvara">Se o levantamento for feito <strong>sem alvará</strong>, o valor deve ser o <strong>"saldo capital"</strong> obtido no extrato da conta judicial do Banco do Brasil.</p>
             <label>Valor a receber (R$)
               <input type="text" name="ir.declaracao.valor" placeholder="14.500,26">
             </label>
