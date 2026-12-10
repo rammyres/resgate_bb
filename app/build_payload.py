@@ -20,6 +20,7 @@ Dados reaproveitados automaticamente (não são pedidos duas vezes)
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -163,12 +164,17 @@ def build_formulario_values(
         "credito_representante": fm.F_FORMA_CREDITO_REPRESENTANTE,
         "especie": fm.F_FORMA_ESPECIE,
     }
-    formas_validas = set(forma_checkbox_map) | {"credito_dividido"}
+    # "credito_escritorio": crédito na conta do escritório do advogado. No
+    # PDF usa o bloco "REPRESENTANTE LEGAL" (o advogado), mas com nome/CNPJ
+    # do escritório como titular da conta, informados pelo usuário.
+    formas_validas = set(forma_checkbox_map) | {"credito_dividido", "credito_escritorio"}
 
     if forma not in formas_validas:
         errors.append("Selecione a forma de recebimento dos valores resgatados.")
     elif forma == "credito_dividido":
         values[fm.F_FORMA_CREDITO_BENEFICIARIO] = fm.CHECKED
+        values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
+    elif forma == "credito_escritorio":
         values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
     else:
         values[forma_checkbox_map[forma]] = fm.CHECKED
@@ -178,6 +184,11 @@ def build_formulario_values(
             "Crédito para o representante legal (ou divisão entre beneficiário e "
             "representante) só pode ser escolhido quando há um representante "
             "legal/procurador identificado."
+        )
+    if forma == "credito_escritorio" and not representante_envolvido:
+        errors.append(
+            "Crédito para o escritório do advogado só pode ser escolhido quando "
+            "há um representante legal/procurador (o advogado) identificado."
         )
 
     def preencher_bloco_credito(
@@ -261,6 +272,27 @@ def build_formulario_values(
             valor_percentual_ck=fm.F_REP_VALOR_PERCENTUAL_CK, valor_percentual=fm.F_REP_VALOR_PERCENTUAL,
         )
         preencher_bloco_credito(dados, "dados bancários do representante legal", F, rep_nome, rep_cpf)
+
+    if forma == "credito_escritorio":
+        dados = payload.get("credito_escritorio") or {}
+        F = dict(
+            banco_num=fm.F_REP_BANCO_NUM, banco_nome=fm.F_REP_BANCO_NOME,
+            agencia=fm.F_REP_AGENCIA, conta=fm.F_REP_CONTA,
+            titular_nome=fm.F_REP_TITULAR_NOME, titular_cpf_cnpj=fm.F_REP_TITULAR_CPF_CNPJ,
+            tipo_corrente=fm.F_REP_TIPO_CORRENTE, tipo_poupanca=fm.F_REP_TIPO_POUPANCA,
+            poupanca_variacao=fm.F_REP_POUPANCA_VARIACAO,
+            valor_total=fm.F_REP_VALOR_TOTAL, valor_saldo_remanescente=fm.F_REP_VALOR_SALDO_REMANESCENTE,
+            valor_fixo_ck=fm.F_REP_VALOR_FIXO_CK, valor_fixo_rs=fm.F_REP_VALOR_FIXO_RS,
+            valor_parcial_ck=fm.F_REP_VALOR_PARCIAL_CK, valor_parcial_rs=fm.F_REP_VALOR_PARCIAL_RS,
+            valor_percentual_ck=fm.F_REP_VALOR_PERCENTUAL_CK, valor_percentual=fm.F_REP_VALOR_PERCENTUAL,
+        )
+        escritorio_nome = _req(dados, "titular_nome", "Nome/Razão social do escritório", errors)
+        escritorio_cnpj = _req(dados, "titular_cnpj", "CNPJ do escritório", errors)
+        if escritorio_cnpj and len(re.sub(r"\D", "", escritorio_cnpj)) != 14:
+            errors.append("CNPJ do escritório inválido (deve ter 14 dígitos).")
+        preencher_bloco_credito(
+            dados, "dados bancários do escritório do advogado", F, escritorio_nome, escritorio_cnpj
+        )
 
     if forma == "especie":
         especie = payload.get("especie") or {}

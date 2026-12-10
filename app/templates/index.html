@@ -185,6 +185,7 @@
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="convenio_djc"> Convênio de resgate centralizado – DJC</label>
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="credito_beneficiario"> Crédito em Conta BB ou TED para o BENEFICIÁRIO</label>
         <label class="radio-option hidden" id="opcao-credito-representante"><input type="radio" name="forma_recebimento" value="credito_representante"> Crédito em Conta BB ou TED para o REPRESENTANTE LEGAL</label>
+        <label class="radio-option hidden" id="opcao-credito-escritorio"><input type="radio" name="forma_recebimento" value="credito_escritorio"> Crédito em Conta BB ou TED para o ESCRITÓRIO DO ADVOGADO</label>
         <label class="radio-option hidden" id="opcao-credito-dividido"><input type="radio" name="forma_recebimento" value="credito_dividido"> Dividir entre a conta do BENEFICIÁRIO e a do REPRESENTANTE LEGAL</label>
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="especie"> Pagamento em espécie em qualquer agência da UF de jurisdição do Tribunal</label>
       </div>
@@ -202,6 +203,13 @@
       <div id="bloco-banco-representante" class="sub-card hidden">
         <h3>Dados bancários — Crédito para o REPRESENTANTE LEGAL</h3>
         {{ bloco_banco('credito_representante', 'o representante legal') }}
+      </div>
+
+      <!-- Bloco dados bancários: ESCRITÓRIO DO ADVOGADO -->
+      <div id="bloco-banco-escritorio" class="sub-card hidden">
+        <h3>Dados bancários — Crédito para o ESCRITÓRIO DO ADVOGADO</h3>
+        <p class="hint">Informe o nome (razão social) e o CNPJ do escritório, titular da conta, além dos dados bancários. No formulário do BB, esses dados ocupam o bloco de crédito do representante legal.</p>
+        {{ bloco_banco('credito_escritorio', 'Escritório', true) }}
       </div>
 
       <!-- Bloco espécie -->

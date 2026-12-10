@@ -42,6 +42,8 @@
   const blocoMenorPais = document.getElementById("bloco-menor-pais");
   const opcaoCreditoRepresentante = document.getElementById("opcao-credito-representante");
   const opcaoCreditoDividido = document.getElementById("opcao-credito-dividido");
+  const opcaoCreditoEscritorio = document.getElementById("opcao-credito-escritorio");
+  const blocoBancoEscritorio = document.getElementById("bloco-banco-escritorio");
   const hintDividido = document.getElementById("hint-dividido");
   const blocoBancoBeneficiario = document.getElementById("bloco-banco-beneficiario");
   const blocoBancoRepresentante = document.getElementById("bloco-banco-representante");
@@ -123,8 +125,9 @@
     setVisible(blocoRepresentante, envolvido && !multiplos);
     setVisible(opcaoCreditoRepresentante, envolvido);
     setVisible(opcaoCreditoDividido, envolvido);
+    setVisible(opcaoCreditoEscritorio, envolvido);
     if (!envolvido) {
-      ["credito_representante", "credito_dividido"].forEach((val) => {
+      ["credito_representante", "credito_dividido", "credito_escritorio"].forEach((val) => {
         const radio = form.querySelector(`input[name="forma_recebimento"][value="${val}"]`);
         if (radio && radio.checked) radio.checked = false;
       });
@@ -141,6 +144,7 @@
     const v = radioValue("forma_recebimento");
     setVisible(blocoBancoBeneficiario, v === "credito_beneficiario" || v === "credito_dividido");
     setVisible(blocoBancoRepresentante, v === "credito_representante" || v === "credito_dividido");
+    setVisible(blocoBancoEscritorio, v === "credito_escritorio");
     setVisible(blocoEspecie, v === "especie");
     setVisible(hintDividido, v === "credito_dividido");
   }
@@ -222,6 +226,10 @@
 
   function formatCpf(raw) {
     return applyMask(digitsOf(raw).slice(0, 11), "###.###.###-##");
+  }
+
+  function formatCnpj(raw) {
+    return applyMask(digitsOf(raw).slice(0, 14), "##.###.###/####-##");
   }
 
   function formatCpfCnpj(raw) {
@@ -317,6 +325,7 @@
   // end = true quando o cursor deve ficar sempre no fim (valores/percentual)
   const MASKS = {
     cpf: { format: formatCpf, sig: /\d/g },
+    cnpj: { format: formatCnpj, sig: /\d/g },
     cpf_cnpj: { format: formatCpfCnpj, sig: /\d/g },
     processo: { format: formatProcesso, sig: /\d/g },
     data: { format: formatData, sig: /\d/g },

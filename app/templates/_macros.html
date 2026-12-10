@@ -1,4 +1,4 @@
-{% macro bloco_banco(prefix, titular_label) %}
+{% macro bloco_banco(prefix, titular_label, pede_titular=False) %}
   <div class="bank-combobox" data-bank-combobox>
     <div data-bank-search-wrap>
       <label>Banco <span class="opt">(digite o código ou o nome e selecione)</span>
@@ -24,7 +24,18 @@
       <input type="text" name="{{ prefix }}.conta" inputmode="text" data-mask="agencia_conta" maxlength="14" placeholder="00000000-0" autocomplete="off">
     </label>
   </div>
+  {% if pede_titular %}
+  <div class="grid-2">
+    <label>{{ titular_label }} — Nome / Razão social
+      <input type="text" name="{{ prefix }}.titular_nome">
+    </label>
+    <label>{{ titular_label }} — CNPJ
+      <input type="text" name="{{ prefix }}.titular_cnpj" inputmode="numeric" data-mask="cnpj" maxlength="18" placeholder="00.000.000/0000-00">
+    </label>
+  </div>
+  {% else %}
   <p class="hint">Titular da conta: {{ titular_label }}, informado(a) acima — o próprio formulário do BB veda crédito a terceiros, então não é pedido de novo aqui.</p>
+  {% endif %}
 
   <div class="radio-row">
     <label class="radio-option"><input type="radio" name="{{ prefix }}.tipo_conta" value="corrente"> Conta Corrente</label>
