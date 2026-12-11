@@ -164,9 +164,14 @@ def build_formulario_values(
         "credito_representante": fm.F_FORMA_CREDITO_REPRESENTANTE,
         "especie": fm.F_FORMA_ESPECIE,
     }
-    # "credito_escritorio": crédito na conta do escritório do advogado. No
-    # PDF usa o bloco "REPRESENTANTE LEGAL" (o advogado), mas com nome/CNPJ
-    # do escritório como titular da conta, informados pelo usuário.
+    # "credito_escritorio": crédito na conta do escritório do advogado, com
+    # nome/CNPJ do escritório como titular (informados pelo usuário). O
+    # bloco do PDF depende do papel do advogado ("escritorio_papel"):
+    #   - "representante": advogado é o representante legal/procurador do
+    #     beneficiário -> bloco "REPRESENTANTE LEGAL";
+    #   - "levantador": o advogado é o próprio levantador (o beneficiário
+    #     informado é ele, ex.: honorários) -> bloco "BENEFICIÁRIO".
+    papel_escritorio = payload.get("escritorio_papel")
     formas_validas = set(forma_checkbox_map) | {"credito_dividido", "credito_escritorio"}
 
     if forma not in formas_validas:
@@ -175,7 +180,15 @@ def build_formulario_values(
         values[fm.F_FORMA_CREDITO_BENEFICIARIO] = fm.CHECKED
         values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
     elif forma == "credito_escritorio":
-        values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
+        if papel_escritorio == "levantador":
+            values[fm.F_FORMA_CREDITO_BENEFICIARIO] = fm.CHECKED
+        elif papel_escritorio == "representante":
+            values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
+        else:
+            errors.append(
+                "Crédito para o escritório do advogado: informe se o advogado atua "
+                "como representante legal ou como levantador."
+            )
     else:
         values[forma_checkbox_map[forma]] = fm.CHECKED
 
@@ -185,10 +198,11 @@ def build_formulario_values(
             "representante) só pode ser escolhido quando há um representante "
             "legal/procurador identificado."
         )
-    if forma == "credito_escritorio" and not representante_envolvido:
+    if forma == "credito_escritorio" and papel_escritorio == "representante" and not representante_envolvido:
         errors.append(
-            "Crédito para o escritório do advogado só pode ser escolhido quando "
-            "há um representante legal/procurador (o advogado) identificado."
+            "Crédito para o escritório do advogado como representante legal só pode "
+            "ser escolhido quando há um representante legal/procurador (o advogado) "
+            "identificado."
         )
 
     def preencher_bloco_credito(
@@ -275,16 +289,22 @@ def build_formulario_values(
 
     if forma == "credito_escritorio":
         dados = payload.get("credito_escritorio") or {}
+        # Os campos do PDF são simétricos nos dois blocos (F_BENEF_* / F_REP_*).
+        pre = "BENEF" if papel_escritorio == "levantador" else "REP"
+
+        def g(sufixo: str) -> str:
+            return getattr(fm, f"F_{pre}_{sufixo}")
+
         F = dict(
-            banco_num=fm.F_REP_BANCO_NUM, banco_nome=fm.F_REP_BANCO_NOME,
-            agencia=fm.F_REP_AGENCIA, conta=fm.F_REP_CONTA,
-            titular_nome=fm.F_REP_TITULAR_NOME, titular_cpf_cnpj=fm.F_REP_TITULAR_CPF_CNPJ,
-            tipo_corrente=fm.F_REP_TIPO_CORRENTE, tipo_poupanca=fm.F_REP_TIPO_POUPANCA,
-            poupanca_variacao=fm.F_REP_POUPANCA_VARIACAO,
-            valor_total=fm.F_REP_VALOR_TOTAL, valor_saldo_remanescente=fm.F_REP_VALOR_SALDO_REMANESCENTE,
-            valor_fixo_ck=fm.F_REP_VALOR_FIXO_CK, valor_fixo_rs=fm.F_REP_VALOR_FIXO_RS,
-            valor_parcial_ck=fm.F_REP_VALOR_PARCIAL_CK, valor_parcial_rs=fm.F_REP_VALOR_PARCIAL_RS,
-            valor_percentual_ck=fm.F_REP_VALOR_PERCENTUAL_CK, valor_percentual=fm.F_REP_VALOR_PERCENTUAL,
+            banco_num=g("BANCO_NUM"), banco_nome=g("BANCO_NOME"),
+            agencia=g("AGENCIA"), conta=g("CONTA"),
+            titular_nome=g("TITULAR_NOME"), titular_cpf_cnpj=g("TITULAR_CPF_CNPJ"),
+            tipo_corrente=g("TIPO_CORRENTE"), tipo_poupanca=g("TIPO_POUPANCA"),
+            poupanca_variacao=g("POUPANCA_VARIACAO"),
+            valor_total=g("VALOR_TOTAL"), valor_saldo_remanescente=g("VALOR_SALDO_REMANESCENTE"),
+            valor_fixo_ck=g("VALOR_FIXO_CK"), valor_fixo_rs=g("VALOR_FIXO_RS"),
+            valor_parcial_ck=g("VALOR_PARCIAL_CK"), valor_parcial_rs=g("VALOR_PARCIAL_RS"),
+            valor_percentual_ck=g("VALOR_PERCENTUAL_CK"), valor_percentual=g("VALOR_PERCENTUAL"),
         )
         escritorio_nome = _req(dados, "titular_nome", "Nome/Razão social do escritório", errors)
         escritorio_cnpj = _req(dados, "titular_cnpj", "CNPJ do escritório", errors)

@@ -25,11 +25,16 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
   conta do representante legal, divisão do valor entre as duas contas
   (usando as opções "Parcial R$/%" já previstas em cada bloco do PDF
   original), ou pagamento em espécie.
-- **Crédito em conta do escritório do advogado**: quando há representante
-  legal/procurador, a forma de recebimento também oferece o crédito na conta
-  do escritório. Abre campos para nome/razão social e CNPJ do escritório
-  (titular) e para banco, agência, conta e valor; no PDF, esses dados
-  ocupam o bloco de crédito do representante legal.
+- **Crédito em conta do escritório do advogado**: nova forma de recebimento
+  com campos para nome/razão social e CNPJ do escritório (titular) e para
+  banco, agência, conta e valor. O bloco do PDF onde esses dados entram
+  depende do papel do advogado, escolhido no próprio formulário:
+  - **Representante legal/procurador** do beneficiário → bloco "Crédito para
+    o REPRESENTANTE LEGAL" (exige representante identificado).
+  - **Levantador** (o próprio advogado é o beneficiário, ex.: honorários) →
+    bloco "Crédito para o BENEFICIÁRIO". Nesse caso, o beneficiário
+    informado no início do formulário deve ser o advogado. Sem representante
+    identificado, este é o único papel disponível (pré-selecionado).
 - **Busca de banco**: campo de busca por código ou nome que preenche
   automaticamente "Banco — Nº" e "Banco — Nome"; um link permite alternar
   para preenchimento manual quando o banco não está na lista.

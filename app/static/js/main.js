@@ -42,7 +42,9 @@
   const blocoMenorPais = document.getElementById("bloco-menor-pais");
   const opcaoCreditoRepresentante = document.getElementById("opcao-credito-representante");
   const opcaoCreditoDividido = document.getElementById("opcao-credito-dividido");
-  const opcaoCreditoEscritorio = document.getElementById("opcao-credito-escritorio");
+  const opcaoEscritorioRepresentante = document.getElementById("opcao-escritorio-representante");
+  const hintEscritorioRepresentante = document.getElementById("hint-escritorio-representante");
+  const hintEscritorioLevantador = document.getElementById("hint-escritorio-levantador");
   const blocoBancoEscritorio = document.getElementById("bloco-banco-escritorio");
   const hintDividido = document.getElementById("hint-dividido");
   const blocoBancoBeneficiario = document.getElementById("bloco-banco-beneficiario");
@@ -125,14 +127,32 @@
     setVisible(blocoRepresentante, envolvido && !multiplos);
     setVisible(opcaoCreditoRepresentante, envolvido);
     setVisible(opcaoCreditoDividido, envolvido);
-    setVisible(opcaoCreditoEscritorio, envolvido);
     if (!envolvido) {
-      ["credito_representante", "credito_dividido", "credito_escritorio"].forEach((val) => {
+      ["credito_representante", "credito_dividido"].forEach((val) => {
         const radio = form.querySelector(`input[name="forma_recebimento"][value="${val}"]`);
         if (radio && radio.checked) radio.checked = false;
       });
       atualizarFormaRecebimento();
     }
+    atualizarEscritorioPapel();
+  }
+
+  // Crédito ao escritório do advogado: o advogado pode ser o representante
+  // legal (conta no bloco do REPRESENTANTE do PDF) ou o próprio levantador
+  // (conta no bloco do BENEFICIÁRIO do PDF).
+  function atualizarEscritorioPapel() {
+    const envolvido = representanteEnvolvido();
+    const radioRep = form.querySelector('input[name="escritorio_papel"][value="representante"]');
+    const radioLev = form.querySelector('input[name="escritorio_papel"][value="levantador"]');
+    setVisible(opcaoEscritorioRepresentante, envolvido);
+    if (!envolvido && radioRep.checked) radioRep.checked = false;
+    // Sem representante identificado, o único papel possível é o de levantador.
+    if (!envolvido && radioValue("forma_recebimento") === "credito_escritorio" && !radioValue("escritorio_papel")) {
+      radioLev.checked = true;
+    }
+    const papel = radioValue("escritorio_papel");
+    setVisible(hintEscritorioRepresentante, papel === "representante");
+    setVisible(hintEscritorioLevantador, papel === "levantador");
   }
 
   function atualizarTipoDeposito() {
@@ -147,6 +167,7 @@
     setVisible(blocoBancoEscritorio, v === "credito_escritorio");
     setVisible(blocoEspecie, v === "especie");
     setVisible(hintDividido, v === "credito_dividido");
+    atualizarEscritorioPapel();
   }
 
   function atualizarIsencao() {
@@ -184,6 +205,7 @@
     if (name === "beneficiario_menor_pais") atualizarPjMultiplos();
     if (name === "tipo_deposito") atualizarTipoDeposito();
     if (name === "forma_recebimento") atualizarFormaRecebimento();
+    if (name === "escritorio_papel") atualizarEscritorioPapel();
     if (name === "ir.isento") atualizarIsencao();
     if (name === "ir.declaracao.tipo") atualizarTipoDeclaracao();
     if (name === "ir.declaracao.valor_conhecido") atualizarValorConhecido();
