@@ -43,8 +43,14 @@
   const opcaoCreditoRepresentante = document.getElementById("opcao-credito-representante");
   const opcaoCreditoDividido = document.getElementById("opcao-credito-dividido");
   const opcaoEscritorioRepresentante = document.getElementById("opcao-escritorio-representante");
+  const hintEscritorioIndicado = document.getElementById("hint-escritorio-indicado");
   const hintEscritorioRepresentante = document.getElementById("hint-escritorio-representante");
   const hintEscritorioLevantador = document.getElementById("hint-escritorio-levantador");
+  const hintEscritorioBeneficiario = document.getElementById("hint-escritorio-beneficiario");
+  const wrapEscritorioTitular = document.getElementById("wrap-escritorio-titular");
+  const hintTitularReuso = document.getElementById("hint-titular-reuso");
+  const blocoTitularAdvogado = document.getElementById("bloco-titular-advogado");
+  const blocoTitularEscritorio = document.getElementById("bloco-titular-escritorio");
   const blocoBancoEscritorio = document.getElementById("bloco-banco-escritorio");
   const hintDividido = document.getElementById("hint-dividido");
   const blocoBancoBeneficiario = document.getElementById("bloco-banco-beneficiario");
@@ -137,22 +143,48 @@
     atualizarEscritorioPapel();
   }
 
-  // Crédito ao escritório do advogado: o advogado pode ser o representante
-  // legal (conta no bloco do REPRESENTANTE do PDF) ou o próprio levantador
-  // (conta no bloco do BENEFICIÁRIO do PDF).
+  function beneficiarioEhCnpj() {
+    const input = form.querySelector('input[name="beneficiario.cpf_cnpj"]');
+    return (input.value || "").replace(/\D/g, "").length === 14;
+  }
+
+  // Crédito ao advogado/escritório. Condição ("escritorio_papel"):
+  //  - indicado: o beneficiário indica a conta do advogado/escritório
+  //    (bloco do BENEFICIÁRIO no PDF);
+  //  - representante: o advogado recebe como representante legal
+  //    (bloco do REPRESENTANTE LEGAL no PDF);
+  //  - levantador: o advogado/escritório recebe como beneficiário, ex.:
+  //    honorários (bloco do BENEFICIÁRIO no PDF).
+  // Titular ("escritorio_titular"): advogado (pessoa física) ou escritório
+  // (razão social + CNPJ). Se o escritório é o próprio beneficiário (CNPJ no
+  // início do formulário), os dados do beneficiário são aproveitados.
   function atualizarEscritorioPapel() {
     const envolvido = representanteEnvolvido();
     const radioRep = form.querySelector('input[name="escritorio_papel"][value="representante"]');
-    const radioLev = form.querySelector('input[name="escritorio_papel"][value="levantador"]');
     setVisible(opcaoEscritorioRepresentante, envolvido);
     if (!envolvido && radioRep.checked) radioRep.checked = false;
-    // Sem representante identificado, o único papel possível é o de levantador.
-    if (!envolvido && radioValue("forma_recebimento") === "credito_escritorio" && !radioValue("escritorio_papel")) {
-      radioLev.checked = true;
-    }
+
     const papel = radioValue("escritorio_papel");
+    const reusoBeneficiario = papel === "levantador" && beneficiarioEhCnpj();
+    setVisible(hintEscritorioIndicado, papel === "indicado");
     setVisible(hintEscritorioRepresentante, papel === "representante");
-    setVisible(hintEscritorioLevantador, papel === "levantador");
+    setVisible(hintEscritorioLevantador, papel === "levantador" && !reusoBeneficiario);
+    setVisible(hintEscritorioBeneficiario, reusoBeneficiario);
+
+    const pedeTitular = !!papel && !reusoBeneficiario;
+    setVisible(wrapEscritorioTitular, pedeTitular);
+    const titular = radioValue("escritorio_titular");
+    setVisible(blocoTitularEscritorio, pedeTitular && titular === "escritorio");
+    setVisible(blocoTitularAdvogado, pedeTitular && titular === "advogado" && papel === "indicado");
+
+    // Advogado como representante ou como beneficiário: dados já informados.
+    const reusoAdvogado = pedeTitular && titular === "advogado" && papel !== "indicado";
+    setVisible(hintTitularReuso, reusoAdvogado);
+    if (reusoAdvogado) {
+      hintTitularReuso.textContent = papel === "representante"
+        ? "Titular da conta: o representante legal (advogado), com o nome e o CPF já informados acima."
+        : "Titular da conta: o beneficiário (advogado), com o nome e o CPF já informados no início do formulário.";
+    }
   }
 
   function atualizarTipoDeposito() {
@@ -205,7 +237,7 @@
     if (name === "beneficiario_menor_pais") atualizarPjMultiplos();
     if (name === "tipo_deposito") atualizarTipoDeposito();
     if (name === "forma_recebimento") atualizarFormaRecebimento();
-    if (name === "escritorio_papel") atualizarEscritorioPapel();
+    if (name === "escritorio_papel" || name === "escritorio_titular") atualizarEscritorioPapel();
     if (name === "ir.isento") atualizarIsencao();
     if (name === "ir.declaracao.tipo") atualizarTipoDeclaracao();
     if (name === "ir.declaracao.valor_conhecido") atualizarValorConhecido();

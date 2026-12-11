@@ -164,13 +164,18 @@ def build_formulario_values(
         "credito_representante": fm.F_FORMA_CREDITO_REPRESENTANTE,
         "especie": fm.F_FORMA_ESPECIE,
     }
-    # "credito_escritorio": crédito na conta do escritório do advogado, com
-    # nome/CNPJ do escritório como titular (informados pelo usuário). O
-    # bloco do PDF depende do papel do advogado ("escritorio_papel"):
-    #   - "representante": advogado é o representante legal/procurador do
-    #     beneficiário -> bloco "REPRESENTANTE LEGAL";
-    #   - "levantador": o advogado é o próprio levantador (o beneficiário
-    #     informado é ele, ex.: honorários) -> bloco "BENEFICIÁRIO".
+    # "credito_escritorio": crédito na conta do advogado ou do escritório de
+    # advocacia. A condição em que ele recebe ("escritorio_papel") define o
+    # bloco do PDF:
+    #   - "indicado": o beneficiário indica a conta do advogado/escritório
+    #     -> bloco "BENEFICIÁRIO" (é o beneficiário quem ordena o crédito);
+    #   - "representante": o advogado recebe como representante legal
+    #     -> bloco "REPRESENTANTE LEGAL";
+    #   - "levantador": o advogado/escritório recebe como beneficiário
+    #     (ex.: honorários) -> bloco "BENEFICIÁRIO".
+    # O titular da conta ("escritorio_titular") é o advogado (pessoa física)
+    # ou o escritório/sociedade (razão social + CNPJ, que são pedidos). Se o
+    # escritório é o próprio beneficiário, aproveitam-se os dados dele.
     papel_escritorio = payload.get("escritorio_papel")
     formas_validas = set(forma_checkbox_map) | {"credito_dividido", "credito_escritorio"}
 
@@ -180,14 +185,15 @@ def build_formulario_values(
         values[fm.F_FORMA_CREDITO_BENEFICIARIO] = fm.CHECKED
         values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
     elif forma == "credito_escritorio":
-        if papel_escritorio == "levantador":
+        if papel_escritorio in ("indicado", "levantador"):
             values[fm.F_FORMA_CREDITO_BENEFICIARIO] = fm.CHECKED
         elif papel_escritorio == "representante":
             values[fm.F_FORMA_CREDITO_REPRESENTANTE] = fm.CHECKED
         else:
             errors.append(
-                "Crédito para o escritório do advogado: informe se o advogado atua "
-                "como representante legal ou como levantador."
+                "Crédito para o advogado/escritório: informe em que condição ele "
+                "recebe (conta indicada pelo beneficiário, representante legal ou "
+                "beneficiário)."
             )
     else:
         values[forma_checkbox_map[forma]] = fm.CHECKED
@@ -200,8 +206,8 @@ def build_formulario_values(
         )
     if forma == "credito_escritorio" and papel_escritorio == "representante" and not representante_envolvido:
         errors.append(
-            "Crédito para o escritório do advogado como representante legal só pode "
-            "ser escolhido quando há um representante legal/procurador (o advogado) "
+            "Crédito para o advogado como representante legal só pode ser "
+            "escolhido quando há um representante legal/procurador (o advogado) "
             "identificado."
         )
 
@@ -287,10 +293,10 @@ def build_formulario_values(
         )
         preencher_bloco_credito(dados, "dados bancários do representante legal", F, rep_nome, rep_cpf)
 
-    if forma == "credito_escritorio":
+    if forma == "credito_escritorio" and papel_escritorio in ("indicado", "representante", "levantador"):
         dados = payload.get("credito_escritorio") or {}
         # Os campos do PDF são simétricos nos dois blocos (F_BENEF_* / F_REP_*).
-        pre = "BENEF" if papel_escritorio == "levantador" else "REP"
+        pre = "REP" if papel_escritorio == "representante" else "BENEF"
 
         def g(sufixo: str) -> str:
             return getattr(fm, f"F_{pre}_{sufixo}")
@@ -306,12 +312,36 @@ def build_formulario_values(
             valor_parcial_ck=g("VALOR_PARCIAL_CK"), valor_parcial_rs=g("VALOR_PARCIAL_RS"),
             valor_percentual_ck=g("VALOR_PERCENTUAL_CK"), valor_percentual=g("VALOR_PERCENTUAL"),
         )
-        escritorio_nome = _req(dados, "titular_nome", "Nome/Razão social do escritório", errors)
-        escritorio_cnpj = _req(dados, "titular_cnpj", "CNPJ do escritório", errors)
-        if escritorio_cnpj and len(re.sub(r"\D", "", escritorio_cnpj)) != 14:
-            errors.append("CNPJ do escritório inválido (deve ter 14 dígitos).")
+
+        def so_digitos(valor: str) -> str:
+            return re.sub(r"\D", "", valor or "")
+
+        benef_eh_pj = len(so_digitos(benef_cpf)) == 14
+        titular_tipo = payload.get("escritorio_titular")
+        if papel_escritorio == "levantador" and benef_eh_pj:
+            # O escritório é o próprio beneficiário: aproveita os dados dele.
+            titular_nome, titular_doc = benef_nome, benef_cpf
+        elif titular_tipo == "escritorio":
+            titular_nome = _req(dados, "titular_nome", "Razão social do escritório", errors)
+            titular_doc = _req(dados, "titular_cnpj", "CNPJ do escritório", errors)
+            if titular_doc and len(so_digitos(titular_doc)) != 14:
+                errors.append("CNPJ do escritório inválido (deve ter 14 dígitos).")
+        elif titular_tipo == "advogado":
+            if papel_escritorio == "representante":
+                titular_nome, titular_doc = rep_nome, rep_cpf
+            elif papel_escritorio == "levantador":
+                titular_nome, titular_doc = benef_nome, benef_cpf
+            else:  # indicado: o advogado não consta em outro campo do formulário
+                titular_nome = _req(dados, "advogado_nome", "Nome do advogado", errors)
+                titular_doc = _req(dados, "advogado_cpf", "CPF do advogado", errors)
+                if titular_doc and len(so_digitos(titular_doc)) != 11:
+                    errors.append("CPF do advogado inválido (deve ter 11 dígitos).")
+        else:
+            titular_nome = titular_doc = ""
+            errors.append("Crédito para o advogado/escritório: informe se a conta é do advogado ou do escritório.")
+
         preencher_bloco_credito(
-            dados, "dados bancários do escritório do advogado", F, escritorio_nome, escritorio_cnpj
+            dados, "dados bancários do advogado/escritório", F, titular_nome, titular_doc
         )
 
     if forma == "especie":

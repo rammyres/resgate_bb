@@ -185,7 +185,7 @@
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="convenio_djc"> Convênio de resgate centralizado – DJC</label>
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="credito_beneficiario"> Crédito em Conta BB ou TED para o BENEFICIÁRIO</label>
         <label class="radio-option hidden" id="opcao-credito-representante"><input type="radio" name="forma_recebimento" value="credito_representante"> Crédito em Conta BB ou TED para o REPRESENTANTE LEGAL</label>
-        <label class="radio-option" id="opcao-credito-escritorio"><input type="radio" name="forma_recebimento" value="credito_escritorio"> Crédito em Conta BB ou TED para o ESCRITÓRIO DO ADVOGADO</label>
+        <label class="radio-option" id="opcao-credito-escritorio"><input type="radio" name="forma_recebimento" value="credito_escritorio"> Crédito em Conta BB ou TED para o ADVOGADO / ESCRITÓRIO DE ADVOCACIA</label>
         <label class="radio-option hidden" id="opcao-credito-dividido"><input type="radio" name="forma_recebimento" value="credito_dividido"> Dividir entre a conta do BENEFICIÁRIO e a do REPRESENTANTE LEGAL</label>
         <label class="radio-option"><input type="radio" name="forma_recebimento" value="especie"> Pagamento em espécie em qualquer agência da UF de jurisdição do Tribunal</label>
       </div>
@@ -205,23 +205,61 @@
         {{ bloco_banco('credito_representante', 'o representante legal') }}
       </div>
 
-      <!-- Bloco dados bancários: ESCRITÓRIO DO ADVOGADO -->
+      <!-- Bloco dados bancários: ADVOGADO / ESCRITÓRIO DE ADVOCACIA -->
       <div id="bloco-banco-escritorio" class="sub-card hidden">
-        <h3>Dados bancários — Crédito para o ESCRITÓRIO DO ADVOGADO</h3>
-        <p class="hint">Informe em que condição o advogado está resgatando; isso define em qual bloco do formulário do BB os dados da conta do escritório serão colocados.</p>
+        <h3>Dados bancários — Crédito para o ADVOGADO / ESCRITÓRIO DE ADVOCACIA</h3>
+
+        <p class="hint"><strong>1.</strong> Em que condição o advogado ou o escritório recebe? Isso define em qual bloco do formulário do BB os dados serão colocados.</p>
         <div class="radio-col">
+          <label class="radio-option">
+            <input type="radio" name="escritorio_papel" value="indicado">
+            Conta do advogado ou do escritório INDICADA PELO BENEFICIÁRIO
+          </label>
           <label class="radio-option hidden" id="opcao-escritorio-representante">
             <input type="radio" name="escritorio_papel" value="representante">
-            O advogado atua como REPRESENTANTE LEGAL / procurador do beneficiário
+            O advogado recebe como REPRESENTANTE LEGAL / procurador do beneficiário
           </label>
-          <label class="radio-option" id="opcao-escritorio-levantador">
+          <label class="radio-option">
             <input type="radio" name="escritorio_papel" value="levantador">
-            O advogado é o próprio LEVANTADOR (beneficiário do resgate, ex.: honorários)
+            O advogado ou o escritório recebe como BENEFICIÁRIO (ex.: honorários)
           </label>
         </div>
-        <p class="hint hidden" id="hint-escritorio-representante">No formulário do BB, os dados do escritório serão colocados no bloco <strong>"Crédito para o REPRESENTANTE LEGAL"</strong>. O beneficiário (cliente) e o advogado como representante legal são os informados nas seções anteriores.</p>
-        <p class="hint warn hidden" id="hint-escritorio-levantador">No formulário do BB, os dados do escritório serão colocados no bloco <strong>"Crédito para o BENEFICIÁRIO"</strong>. Por isso, o beneficiário informado no início do formulário deve ser o <strong>próprio advogado</strong> (nome e CPF), que é quem consta como levantador.</p>
-        <p class="hint">Informe o nome (razão social) e o CNPJ do escritório, titular da conta, além dos dados bancários.</p>
+        <p class="hint hidden" id="hint-escritorio-indicado">No formulário do BB, os dados serão colocados no bloco <strong>"Crédito para o BENEFICIÁRIO"</strong> (é o beneficiário quem ordena o crédito), tendo como titular da conta o advogado ou o escritório indicado.</p>
+        <p class="hint hidden" id="hint-escritorio-representante">No formulário do BB, os dados serão colocados no bloco <strong>"Crédito para o REPRESENTANTE LEGAL"</strong>. O beneficiário (cliente) e o advogado como representante legal são os informados nas seções anteriores.</p>
+        <p class="hint warn hidden" id="hint-escritorio-levantador">No formulário do BB, os dados serão colocados no bloco <strong>"Crédito para o BENEFICIÁRIO"</strong>. Por isso, o beneficiário informado no início do formulário deve ser o <strong>próprio advogado</strong> (nome e CPF) ou o <strong>escritório</strong> (razão social e CNPJ), que é quem consta como levantador.</p>
+        <p class="hint hidden" id="hint-escritorio-beneficiario">O escritório é o próprio beneficiário: a razão social e o CNPJ informados no início do formulário serão usados como titular da conta — não é preciso preenchê-los de novo.</p>
+
+        <div id="wrap-escritorio-titular" class="hidden">
+          <p class="hint"><strong>2.</strong> De quem é a conta?</p>
+          <div class="radio-col">
+            <label class="radio-option">
+              <input type="radio" name="escritorio_titular" value="advogado">
+              Do advogado (pessoa física)
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="escritorio_titular" value="escritorio">
+              Do escritório / sociedade de advogados
+            </label>
+          </div>
+          <p class="hint hidden" id="hint-titular-reuso"></p>
+          <div id="bloco-titular-advogado" class="grid-2 hidden">
+            <label>Nome do advogado (titular da conta)
+              <input type="text" name="credito_escritorio.advogado_nome">
+            </label>
+            <label>CPF do advogado
+              <input type="text" name="credito_escritorio.advogado_cpf" inputmode="numeric" data-mask="cpf" maxlength="14" placeholder="000.000.000-00">
+            </label>
+          </div>
+          <div id="bloco-titular-escritorio" class="grid-2 hidden">
+            <label>Razão social do escritório / sociedade
+              <input type="text" name="credito_escritorio.titular_nome">
+            </label>
+            <label>CNPJ do escritório
+              <input type="text" name="credito_escritorio.titular_cnpj" inputmode="numeric" data-mask="cnpj" maxlength="18" placeholder="00.000.000/0000-00">
+            </label>
+          </div>
+        </div>
+
         {{ bloco_banco('credito_escritorio', 'Escritório', true) }}
       </div>
 

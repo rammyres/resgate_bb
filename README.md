@@ -25,16 +25,24 @@ de Renda (modelo IN SRF nº 491/2005) anexada ao final do PDF.
   conta do representante legal, divisão do valor entre as duas contas
   (usando as opções "Parcial R$/%" já previstas em cada bloco do PDF
   original), ou pagamento em espécie.
-- **Crédito em conta do escritório do advogado**: nova forma de recebimento
-  com campos para nome/razão social e CNPJ do escritório (titular) e para
-  banco, agência, conta e valor. O bloco do PDF onde esses dados entram
-  depende do papel do advogado, escolhido no próprio formulário:
-  - **Representante legal/procurador** do beneficiário → bloco "Crédito para
-    o REPRESENTANTE LEGAL" (exige representante identificado).
-  - **Levantador** (o próprio advogado é o beneficiário, ex.: honorários) →
-    bloco "Crédito para o BENEFICIÁRIO". Nesse caso, o beneficiário
-    informado no início do formulário deve ser o advogado. Sem representante
-    identificado, este é o único papel disponível (pré-selecionado).
+- **Crédito em conta do advogado / escritório de advocacia**: nova forma de
+  recebimento, com duas perguntas que definem as regras de preenchimento.
+  1. *Em que condição o advogado ou o escritório recebe?* (define o bloco do PDF)
+     - **Conta indicada pelo beneficiário** → bloco "Crédito para o BENEFICIÁRIO"
+       (é o beneficiário quem ordena o crédito).
+     - **Advogado como representante legal** → bloco "Crédito para o
+       REPRESENTANTE LEGAL" (exige representante identificado).
+     - **Advogado/escritório como beneficiário** (ex.: honorários) → bloco
+       "Crédito para o BENEFICIÁRIO".
+  2. *De quem é a conta?*
+     - **Escritório/sociedade de advogados** → pede razão social e CNPJ.
+     - **Advogado (pessoa física)** → no caso de conta indicada pelo
+       beneficiário, pede nome e CPF do advogado; como representante legal ou
+       beneficiário, aproveita os dados já informados.
+  - Se o **escritório é o próprio beneficiário** (CNPJ no início do
+    formulário), a pergunta 2 não aparece: razão social e CNPJ do beneficiário
+    são aproveitados como titular da conta.
+  - As demais formas de recebimento permanecem inalteradas.
 - **Busca de banco**: campo de busca por código ou nome que preenche
   automaticamente "Banco — Nº" e "Banco — Nome"; um link permite alternar
   para preenchimento manual quando o banco não está na lista.
